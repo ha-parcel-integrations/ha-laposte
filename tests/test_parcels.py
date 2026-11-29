@@ -55,6 +55,8 @@ from .payloads import active_sample, delivered_sample, event, pickup_sample
         ("DI1", "chronopost", ParcelStatus.DELIVERED),
         ("MD1", "lettre et ppi import suivi", ParcelStatus.OUT_FOR_DELIVERY),
         ("DI1", "lettre et ppi import suivi", ParcelStatus.DELIVERED),
+        ("ET3", "envoi international avec suivi", ParcelStatus.IN_TRANSIT),
+        ("DI1", "envoi international avec suivi", ParcelStatus.DELIVERED),
     ],
 )
 def test_map_parcel_status_known(code, product, expected):
@@ -287,6 +289,62 @@ def test_normalize_delivered_tracked_letter(caplog):
     assert parcel["delivered"] is True
     assert parcel["carrier"] == "La Poste"
     assert [entry["status"] for entry in parcel["history"]] == [
+        ParcelStatus.OUT_FOR_DELIVERY,
+        ParcelStatus.DELIVERED,
+    ]
+    assert "issues/new" not in caplog.text
+
+
+def test_normalize_delivered_international_letter(caplog):
+    """An "envoi international avec suivi" in the letterbox is delivered."""
+    raw = delivered_sample()
+    raw.update(
+        {
+            "product": "Envoi international avec suivi",
+            "productCode": "LV",
+            "isFinal": True,
+            "deliveryDate": "2026-11-28T13:39:31+01:00",
+            "currentState": {
+                "stepId": 5,
+                "code": "DESBAL",
+                "shortLabel": "Votre envoi a été distribué dans votre boîte aux lettres.",
+            },
+            "event": [
+                {
+                    "group": "DESBAL",
+                    "code": "DI1",
+                    "label": "Votre envoi a été distribué dans la boîte à lettres.",
+                    "date": "2026-11-28T13:39:31+01:00",
+                },
+                {
+                    "group": "DISTOU",
+                    "code": "MD1",
+                    "label": "Votre envoi est sur son site de distribution.",
+                    "date": "2026-11-28T06:55:08+01:00",
+                },
+                {
+                    "group": "ACHNAT",
+                    "code": "ET1",
+                    "label": "Votre envoi est en transit sur nos plateformes logistiques.",
+                    "date": "2026-11-27T14:59:34+01:00",
+                },
+                {
+                    "group": "ACHFR",
+                    "code": "ET3",
+                    "label": "Votre envoi vient d'arriver en France.",
+                    "date": "2026-11-26T16:12:56+01:00",
+                },
+            ],
+        }
+    )
+    parcel = normalize_parcel(raw, include_history=True)
+    assert parcel["status"] == ParcelStatus.DELIVERED
+    assert parcel["delivered"] is True
+    assert parcel["delivered_at"] == "2026-11-28T13:39:31+01:00"
+    assert parcel["carrier"] == "La Poste"
+    assert [entry["status"] for entry in parcel["history"]] == [
+        ParcelStatus.IN_TRANSIT,
+        ParcelStatus.IN_TRANSIT,
         ParcelStatus.OUT_FOR_DELIVERY,
         ParcelStatus.DELIVERED,
     ]
