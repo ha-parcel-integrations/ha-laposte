@@ -50,13 +50,14 @@ _COLISSIMO_MAP: dict[str, ParcelStatus] = {
     "EDRDEP": ParcelStatus.IN_TRANSIT,
     "EDRINT": ParcelStatus.IN_TRANSIT,
     "ACHNAT": ParcelStatus.IN_TRANSIT,
+    "AARNAT": ParcelStatus.IN_TRANSIT,
     "ACHORI": ParcelStatus.IN_TRANSIT,
     "ACHERI": ParcelStatus.IN_TRANSIT,
     "ACHDOU": ParcelStatus.IN_TRANSIT,
     "DISINTAS": ParcelStatus.IN_TRANSIT,
     "DISARR": ParcelStatus.IN_TRANSIT,
-    "DISTOU": ParcelStatus.IN_TRANSIT,
     "DISIRST": ParcelStatus.IN_TRANSIT,
+    "DESDHD": ParcelStatus.IN_TRANSIT,
     "AARIDOU": ParcelStatus.IN_TRANSIT,
     "AARENDDOU": ParcelStatus.IN_TRANSIT,
     "AARIREF": ParcelStatus.IN_TRANSIT,
@@ -64,8 +65,11 @@ _COLISSIMO_MAP: dict[str, ParcelStatus] = {
     "AARAREF": ParcelStatus.PROBLEM,
     "AARABECH": ParcelStatus.PROBLEM,
     "DISIECHEC": ParcelStatus.PROBLEM,
+    # Live label "en cours de livraison", event code MD1: on the van.
+    "DISTOU": ParcelStatus.OUT_FOR_DELIVERY,
     "DESLIVD": ParcelStatus.DELIVERED,
     "DESOBS": ParcelStatus.DELIVERED,
+    "DESBAL": ParcelStatus.DELIVERED,
     # Confirmed live: collected from a relay/locker and return ready for the
     # sender respectively; DISINS means ready to be collected.
     "DESLIVHD": ParcelStatus.DELIVERED,
