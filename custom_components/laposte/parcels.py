@@ -466,6 +466,22 @@ def is_pickup(
     )
 
 
+def _back_at_sender(events: list[dict]) -> bool:
+    """Whether a DI1 delivery follows the newest RE1 return event."""
+
+    def newest(code: str) -> datetime | None:
+        moments = [
+            moment
+            for event in events
+            if event.get("code") == code
+            and (moment := parse_iso(event.get("date"))) is not None
+        ]
+        return max(moments, default=None)
+
+    returned, delivered = newest("RE1"), newest("DI1")
+    return returned is not None and delivered is not None and delivered > returned
+
+
 def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
     """Return a carrier-agnostic parcel dict with the payload under ``raw``.
 
@@ -482,14 +498,14 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
             _warn_empty_colissimo_status(raw_code)
         status_code = raw_code or newest.get("group")
     else:
-        # RE1 remains current while its physical return legs add ET1 events;
-        # only a subsequent terminal delivery overrides that inference.
+        # RE1 remains current while its return legs add ET1 events, and a DI1
+        # after it is the hand-over back to the sender, not to the recipient.
         codes = [event.get("code") for event in events]
-        status_code = (
-            "RE1" if "RE1" in codes and "DI1" not in codes else newest.get("code")
-        )
+        status_code = "RE1" if "RE1" in codes else newest.get("code")
     status = map_parcel_status(status_code, product)
-    delivered = status is ParcelStatus.DELIVERED
+    delivered = status is ParcelStatus.DELIVERED or (
+        status is ParcelStatus.RETURNING and _back_at_sender(events)
+    )
     context = raw.get("contextData") or {}
     tracking_code = raw.get("inputIdShip") or raw.get("idShip")
 

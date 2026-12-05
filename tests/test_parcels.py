@@ -679,6 +679,47 @@ def test_chronopost_return_is_sticky_and_barcode_keeps_input_code():
     assert parcel["status"] == ParcelStatus.RETURNING
 
 
+def test_chronopost_delivery_after_return_is_back_at_sender(caplog):
+    raw = {
+        "inputIdShip": "NX015112811JB",
+        "idShip": "NX015112811JB",
+        "product": "chronopost",
+        "isFinal": True,
+        "deliveryDate": "2026-09-14T09:21:00+02:00",
+        "currentState": {
+            "stepId": 5,
+            "shortLabel": "En transit retour vers l'expéditeur",
+        },
+        "event": [
+            {"date": "2026-09-14T09:21:00+02:00", "code": "DI1"},
+            {"date": "2026-09-12T01:00:00+02:00", "code": "ET1"},
+            {"date": "2026-09-11T06:48:00+02:00", "code": "RE1"},
+            {"date": "2026-09-09T08:23:00+02:00", "code": "MD3"},
+            {"date": "2026-09-09T07:32:00+02:00", "code": "MD1"},
+            {"date": "2026-09-07T13:30:00+02:00", "code": "DR1"},
+        ],
+    }
+    parcel = normalize_parcel(raw)
+    assert parcel["status"] == ParcelStatus.RETURNING
+    assert parcel["delivered"] is True
+    assert parcel["delivered_at"] == "2026-09-14T09:21:00+02:00"
+    assert "isFinal" not in caplog.text
+
+
+def test_chronopost_delivery_before_return_is_not_back_at_sender():
+    raw = {
+        "inputIdShip": "NX0",
+        "product": "chronopost",
+        "event": [
+            {"date": "2026-09-12T01:00:00+02:00", "code": "RE1"},
+            {"date": "2026-09-11T06:48:00+02:00", "code": "DI1"},
+        ],
+    }
+    parcel = normalize_parcel(raw)
+    assert parcel["status"] == ParcelStatus.RETURNING
+    assert parcel["delivered"] is False
+
+
 # ---------------------------------------------------------------------------
 # sort_parcels_by_ts
 # ---------------------------------------------------------------------------

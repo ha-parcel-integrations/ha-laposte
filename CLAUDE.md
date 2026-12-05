@@ -46,7 +46,8 @@ This repo follows it exactly.
 - **Two payload vocabularies:** Colissimo maps `currentState.code`; Chronopost
   and tracked international letters (`lettre et ppi import suivi`,
   `envoi international avec suivi`) map event codes, with a sticky `RE1`
-  return unless `DI1` follows it.
+  return; a `DI1` after it is the hand-over back to the sender (confirmed
+  live: `isFinal`, `currentState` still the return step).
 - **Delivery window (Colissimo):** `planned_from`/`planned_to` come from
   `estimHourMin`/`estimHourMax`, moved to the day and UTC offset `estimDate`
   names (the offset matters across a clock change) — live,
@@ -65,8 +66,10 @@ This repo follows it exactly.
   a name (listed in `PENDING_CAPABILITIES`). Chronopost's `AG1` covers both "on its way to" and
   "available at" the point, so `en_route_to_pickup_point` reads 0 until a
   code that separates them shows up; both pickup sensors exist regardless.
-- **`delivered` is `status is DELIVERED` only.** `contextData.isParcelBack`
-  has never been seen true, so a return stays `returning` and active.
+- **`delivered`** is `status is DELIVERED`, or a Chronopost return with a
+  `DI1` after its newest `RE1` (back at the sender, so `returning` + delivered).
+  `contextData.isParcelBack` has never been seen true, so a Colissimo return
+  stays `returning` and active.
 - **Intentional `None` fields:** no receiver, weight, dimensions or
   pickup-point details are exposed. `sender` comes from `merchantName` and is
   redacted in diagnostics.
