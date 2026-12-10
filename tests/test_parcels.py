@@ -48,6 +48,7 @@ from .payloads import active_sample, delivered_sample, event, pickup_sample
         ("DESLIVHD", "colissimo", ParcelStatus.DELIVERED),
         ("DESMDREXP", "colissimo", ParcelStatus.RETURNING),
         ("DISINS", "colissimo", ParcelStatus.AT_PICKUP_POINT),
+        ("DISMAD", "colissimo", ParcelStatus.AT_PICKUP_POINT),
         ("AARNAT", "colissimo", ParcelStatus.IN_TRANSIT),
         ("DESDHD", "colissimo", ParcelStatus.IN_TRANSIT),
         ("DISTOU", "colissimo", ParcelStatus.OUT_FOR_DELIVERY),
@@ -221,7 +222,7 @@ def test_capabilities_match_what_normalize_parcel_actually_returns():
     """
     delivered = normalize_parcel(delivered_sample())
     windowed = normalize_parcel(colissimo_window_sample())
-    pickup = normalize_parcel(pickup_sample())
+    pickup = normalize_parcel(colissimo_pickup_sample())
     with_history = normalize_parcel(delivered_sample(), include_history=True)
 
     if "weight" in CAPABILITIES:
@@ -456,6 +457,58 @@ def test_normalize_pickup_parcel():
     parcel = normalize_parcel(pickup_sample())
     assert parcel["status"] == ParcelStatus.AT_PICKUP_POINT
     assert parcel["pickup"] is True
+    assert parcel["pickup_point"] is None
+
+
+def colissimo_pickup_sample() -> dict:
+    """A Colissimo parcel waiting at its pickup point, in the shape seen live."""
+    return {
+        "inputIdShip": "9M00000000000",
+        "product": "colissimo",
+        "isFinal": False,
+        "currentState": {
+            "code": "DISMAD",
+            "shortLabel": " Colis disponible en point de retrait",
+        },
+        "contextData": {
+            "removalPoint": {
+                "idPoint": "000000",
+                "type": "LP",
+                "isPickUp": False,
+                "name": "RELAIS EXEMPLE ",
+            }
+        },
+        "event": [
+            {
+                "group": "DISMAD",
+                "code": "AG1",
+                "date": "2026-12-09T10:30:00+01:00",
+                "label": "Votre Colissimo vous attend dans votre point de retrait.",
+            },
+            {
+                "group": "DISTOU",
+                "code": "MD1",
+                "date": "2026-12-09T08:16:38+01:00",
+                "label": "Votre colis est sur son site de distribution.",
+            },
+        ],
+    }
+
+
+def test_normalize_colissimo_parcel_at_pickup_point():
+    parcel = normalize_parcel(colissimo_pickup_sample(), include_history=True)
+    assert parcel["status"] == ParcelStatus.AT_PICKUP_POINT
+    assert parcel["pickup"] is True
+    assert parcel["pickup_point"] == "RELAIS EXEMPLE"
+    assert parcel["history"][-1]["status"] == ParcelStatus.AT_PICKUP_POINT
+
+
+def test_removal_point_is_ignored_on_a_home_delivery():
+    raw = colissimo_pickup_sample()
+    raw["currentState"] = {"code": "DISTOU"}
+    raw["event"] = raw["event"][1:]
+    parcel = normalize_parcel(raw)
+    assert parcel["pickup"] is False
     assert parcel["pickup_point"] is None
 
 

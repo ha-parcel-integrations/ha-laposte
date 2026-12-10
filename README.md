@@ -142,7 +142,7 @@ The `status` field is the carrier-agnostic enum shared by the whole integration 
 | `registered` | Announced by the sender (Colissimo) |
 | `in_transit` | In the sorting or customs network |
 | `out_for_delivery` | With the courier today |
-| `at_pickup_point` | Chronopost route to / availability at a pickup point |
+| `at_pickup_point` | Waiting at a pickup point (Colissimo), or Chronopost route to / availability at one |
 | `delivered` | Delivered |
 | `returning` | Going back to the sender |
 | `problem` | La Poste reports an exception |

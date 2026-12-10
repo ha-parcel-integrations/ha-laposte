@@ -75,6 +75,8 @@ _COLISSIMO_MAP: dict[str, ParcelStatus] = {
     "DESLIVHD": ParcelStatus.DELIVERED,
     "DESMDREXP": ParcelStatus.RETURNING,
     "DISINS": ParcelStatus.AT_PICKUP_POINT,
+    # Confirmed live: "Colis disponible en point de retrait" (event code AG1).
+    "DISMAD": ParcelStatus.AT_PICKUP_POINT,
 }
 _CHRONOPOST_MAP: dict[str, ParcelStatus] = {
     "PC1": ParcelStatus.IN_TRANSIT,
@@ -538,6 +540,10 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
         (status_map.get(_event_code(event, product) or "") for event in events),
     )
 
+    # Confirmed live on Colissimo: contextData.removalPoint names the point.
+    removal_point = context.get("removalPoint") or {}
+    point_name = str(removal_point.get("name") or "").strip() or None
+
     return {
         "carrier": carrier_from_product(product),
         "barcode": tracking_code,
@@ -555,7 +561,7 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
         "planned_from": planned_from,
         "planned_to": planned_to,
         "pickup": pickup,
-        "pickup_point": None,
+        "pickup_point": point_name if pickup else None,
         "url": tracking_url(tracking_code),
         "weight": None,
         "dimensions": None,

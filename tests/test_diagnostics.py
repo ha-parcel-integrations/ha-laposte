@@ -19,10 +19,14 @@ async def test_diagnostics_redacts_and_counts(hass):
             "receiver": "Jane Doe",
             "contents": "Running shoes",
             "status": "out_for_delivery",
+            "pickup_point": "Example Relay",
             "raw": {
                 "trackingNumber": "EXAMPLE123456",
                 "recipient": "Jane Doe",
                 "deliveryAddress": {"city": "Rotterdam", "street": "Coolsingel 1"},
+                "contextData": {
+                    "removalPoint": {"idPoint": "000000", "name": "Example Relay"}
+                },
             },
         }
     ]
@@ -48,6 +52,9 @@ async def test_diagnostics_redacts_and_counts(hass):
     assert result["incoming"][0]["contents"] == "**REDACTED**"
     assert result["incoming"][0]["raw"]["recipient"] == "**REDACTED**"
     assert result["incoming"][0]["raw"]["deliveryAddress"] == "**REDACTED**"
+    assert result["incoming"][0]["pickup_point"] == "**REDACTED**"
+    point = result["incoming"][0]["raw"]["contextData"]["removalPoint"]
+    assert point == {"idPoint": "**REDACTED**", "name": "**REDACTED**"}
     # non-identifying fields survive, or the diagnostics would be useless
     assert result["incoming"][0]["status"] == "out_for_delivery"
 
