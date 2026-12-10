@@ -61,19 +61,21 @@ This repo follows it exactly.
   Chronopost still warns once.
 - **Pickup:** `pickup` is true once any event maps to `at_pickup_point`, or
   the Colissimo code `DESLIVHD` (collected from a relay/locker) shows as
-  current state or event (sticky after collection). No pickup point name has
-  been seen in a real payload, so `pickup_point` stays `None` until one shows
-  a name (listed in `PENDING_CAPABILITIES`). Chronopost's `AG1` covers both "on its way to" and
+  current state or event (sticky after collection). Colissimo's `DISMAD`
+  (event `AG1`) is "available at the pickup point". `pickup_point` is
+  `contextData.removalPoint.name` (confirmed live on Colissimo), published only
+  when `pickup` is true. Chronopost's `AG1` covers both "on its way to" and
   "available at" the point, so `en_route_to_pickup_point` reads 0 until a
   code that separates them shows up; both pickup sensors exist regardless.
 - **`delivered`** is `status is DELIVERED`, or a Chronopost return with a
   `DI1` after its newest `RE1` (back at the sender, so `returning` + delivered).
   `contextData.isParcelBack` has never been seen true, so a Colissimo return
   stays `returning` and active.
-- **Intentional `None` fields:** no receiver, weight, dimensions or
-  pickup-point details are exposed. `sender` comes from `merchantName` and is
+- **Intentional `None` fields:** no receiver, weight or dimensions, and no
+  pickup-point address (only its name). `sender` comes from `merchantName` and is
   redacted in diagnostics.
-- **Privacy:** redact tracking IDs, URLs, `contextData.partner` and sender data.
+- **Privacy:** redact tracking IDs, URLs, `contextData.partner`, sender data
+  and the pickup point (`pickup_point`, `removalPoint.name`/`idPoint`).
   API mechanics remain in `carrier-research/laposte/api/`.
 
 ## Running tests

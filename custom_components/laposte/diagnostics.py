@@ -21,12 +21,14 @@ TO_REDACT = {
     "receiver",
     "contents",
     "url",
+    "pickup_point",
     # carrier payload fields
     "idShip",
     "inputIdShip",
     "urlDetail",
     "merchantName",
     "partner",
+    "idPoint",
     # Defensive legacy/common names: an unexpected payload shape must still
     # not leak a recipient or address in a public diagnostic.
     "trackingNumber",
