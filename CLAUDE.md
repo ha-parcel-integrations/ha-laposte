@@ -47,7 +47,8 @@ This repo follows it exactly.
   and tracked international letters (`lettre et ppi import suivi`,
   `envoi international avec suivi`) map event codes, with a sticky `RE1`
   return; a `DI1` after it is the hand-over back to the sender (confirmed
-  live: `isFinal`, `currentState` still the return step).
+  live: `isFinal`, `currentState` still the return step). An unmapped code
+  warns once and falls back to the newest event that maps, else `unknown`.
 - **Delivery window (Colissimo):** `planned_from`/`planned_to` come from
   `estimHourMin`/`estimHourMax`, moved to the day and UTC offset `estimDate`
   names (the offset matters across a clock change) — live,

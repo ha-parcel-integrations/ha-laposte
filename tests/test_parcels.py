@@ -98,6 +98,29 @@ def test_unmapped_status_warns_only_once(caplog):
     assert "issues/new" in caplog.text
 
 
+def test_unmapped_colissimo_state_falls_back_to_the_newest_mapped_event(caplog):
+    raw = colissimo_pickup_sample()
+    raw["currentState"] = {"code": "TELEPORTED", "shortLabel": "Somewhere new"}
+    raw["event"][0]["group"] = "TELEPORTED"
+    parcel = normalize_parcel(raw)
+    assert parcel["status"] == ParcelStatus.OUT_FOR_DELIVERY
+    assert parcel["raw_status"] == "Somewhere new"
+    assert "status=TELEPORTED product=colissimo" in caplog.text
+
+
+def test_unmapped_chronopost_event_falls_back_to_the_previous_one(caplog):
+    raw = active_sample()
+    raw["event"] = [event("ZZ9", "2026-04-29T10:00:00Z", "New"), *raw["event"]]
+    assert normalize_parcel(raw)["status"] == ParcelStatus.OUT_FOR_DELIVERY
+    assert "status=ZZ9 product=chronopost" in caplog.text
+
+
+def test_unmapped_status_without_a_mapped_event_stays_unknown():
+    raw = active_sample()
+    raw["event"] = [event("ZZ9", "2026-04-29T10:00:00Z", "New")]
+    assert normalize_parcel(raw)["status"] == ParcelStatus.UNKNOWN
+
+
 # ---------------------------------------------------------------------------
 # timestamp helpers
 # ---------------------------------------------------------------------------
