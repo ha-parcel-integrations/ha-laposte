@@ -366,6 +366,23 @@ def _newest_event(events: list[dict]) -> dict:
     )
 
 
+def _newest_mapped_status(events: list[dict], product: str) -> ParcelStatus:
+    """Status of the newest event whose code maps, else ``unknown``."""
+    status_map = _status_map(product)
+    # Stable sort: events that share a date keep their newest-first wire order.
+    for event in sorted(
+        events,
+        key=lambda event: (
+            parse_iso(event.get("date")) or datetime.min.replace(tzinfo=UTC)
+        ),
+        reverse=True,
+    ):
+        mapped = status_map.get(_event_code(event, product) or "")
+        if mapped is not None:
+            return mapped
+    return ParcelStatus.UNKNOWN
+
+
 def _moment(value: Any, zone: tzinfo) -> tuple[datetime, bool, str] | None:
     """Return ``(aware datetime, date_only, text)`` for a carrier time, or ``None``.
 
@@ -505,6 +522,9 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
         codes = [event.get("code") for event in events]
         status_code = "RE1" if "RE1" in codes else newest.get("code")
     status = map_parcel_status(status_code, product)
+    if status is ParcelStatus.UNKNOWN:
+        # The unmapped code has already warned; older scans still place the parcel.
+        status = _newest_mapped_status(events, product)
     delivered = status is ParcelStatus.DELIVERED or (
         status is ParcelStatus.RETURNING and _back_at_sender(events)
     )

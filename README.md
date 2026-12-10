@@ -146,7 +146,7 @@ The `status` field is the carrier-agnostic enum shared by the whole integration 
 | `delivered` | Delivered |
 | `returning` | Going back to the sender |
 | `problem` | La Poste reports an exception |
-| `unknown` | Not yet scanned, or a status we have not mapped yet |
+| `unknown` | Not yet scanned, or no scan carries a status we have mapped yet |
 
 The carrier's own human-readable text is always available as `raw_status`.
 
