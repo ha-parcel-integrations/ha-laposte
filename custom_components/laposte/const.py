@@ -62,8 +62,7 @@ CAPABILITIES = frozenset({"delivery_window", "pickup_point", "url", "history"})
 PENDING_CAPABILITIES: frozenset[str] = frozenset()
 
 # If this carrier ever grows a second backend with a genuinely different
-# payload shape (a country-specific API, not just a config option) — the way
-# ha-dpd's Germany SOAP stack or ha-gls's per-country transports did — replace
+# payload shape (a country-specific API, not just a config option) — replace
 # the single CAPABILITIES above with a CAPABILITIES_BY_VARIANT dict instead:
 #
 #   CAPABILITIES_BY_VARIANT = {
