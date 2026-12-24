@@ -90,12 +90,17 @@ _CHRONOPOST_MAP: dict[str, ParcelStatus] = {
     "RE1": ParcelStatus.RETURNING,
     "DI1": ParcelStatus.DELIVERED,
 }
-# Confirmed live: a tracked international letter ("lettre et PPI import
-# suivi", or "envoi international avec suivi") reports the same event codes as
-# Chronopost — ET3 on arrival in France, MD1 when it is out for delivery, then
-# DI1 with isFinal once it is in the letterbox.
+# Confirmed live: a tracked letter ("lettre et PPI import suivi", "envoi
+# international avec suivi", or the domestic "envoi suivi") reports the same
+# event codes as Chronopost — ET1/ET3 in transit, MD1 when it is out for
+# delivery, then DI1 with isFinal once it is in the letterbox.
 _EVENT_CODE_PRODUCTS = frozenset(
-    {"chronopost", "lettre et ppi import suivi", "envoi international avec suivi"}
+    {
+        "chronopost",
+        "lettre et ppi import suivi",
+        "envoi international avec suivi",
+        "envoi suivi",
+    }
 )
 # Keys already warned about, so each unconfirmed shape is logged only once
 # per HA session instead of on every poll.

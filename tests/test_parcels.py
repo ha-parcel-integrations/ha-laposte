@@ -62,6 +62,9 @@ from .payloads import active_sample, delivered_sample, event, pickup_sample
         ("DI1", "lettre et ppi import suivi", ParcelStatus.DELIVERED),
         ("ET3", "envoi international avec suivi", ParcelStatus.IN_TRANSIT),
         ("DI1", "envoi international avec suivi", ParcelStatus.DELIVERED),
+        ("ET1", "envoi suivi", ParcelStatus.IN_TRANSIT),
+        ("MD1", "envoi suivi", ParcelStatus.OUT_FOR_DELIVERY),
+        ("DI1", "envoi suivi", ParcelStatus.DELIVERED),
     ],
 )
 def test_map_parcel_status_known(code, product, expected):
